@@ -78,5 +78,8 @@
     chip.replaceChildren(avatar, hello, button);
   }
 
+  // Other scripts (search.js) use this to send the login token to our API.
+  window.getIdToken = findToken;
+
   showUser();
 })();

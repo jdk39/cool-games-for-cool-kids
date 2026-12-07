@@ -8,6 +8,7 @@
 
 const express = require('express');
 const mysql = require('mysql2/promise');
+const { CognitoJwtVerifier } = require('aws-jwt-verify');
 
 const app = express();
 app.use(express.json());
@@ -20,6 +21,20 @@ if (!CLIENT_ID || !CLIENT_SECRET) {
   console.error('TWITCH_CLIENT_ID and TWITCH_CLIENT_SECRET are not set.');
   process.exit(1);
 }
+
+// Login: the browser sends the Cognito login token with every /api/lists request.
+// The verifier checks the token really came from our user pool and has not expired.
+const COGNITO_POOL_ID = process.env.COGNITO_POOL_ID;
+const COGNITO_CLIENT_ID = process.env.COGNITO_CLIENT_ID;
+if (!COGNITO_POOL_ID || !COGNITO_CLIENT_ID) {
+  console.error('COGNITO_POOL_ID and COGNITO_CLIENT_ID are not set.');
+  process.exit(1);
+}
+const verifier = CognitoJwtVerifier.create({
+  userPoolId: COGNITO_POOL_ID,
+  clientId: COGNITO_CLIENT_ID,
+  tokenUse: 'id',
+});
 
 const LISTS = ['backlog', 'playing', 'completed', 'wishlist'];
 
@@ -221,21 +236,32 @@ const store = mysqlStore(
   })
 );
 
-// TODO (Milestone 2): there is no login yet, so everyone is user 1.
-// When login exists, return the id of the signed-in user here and nowhere else.
-function getUserId(req) {
-  return 1;
+// Checks the login token and puts the user's id on the request as req.userId.
+// A missing or bad token gets a 401, so nobody can see or change another user's lists.
+// Any route that needs a logged-in user can use this (for example: app.get('/api/x', requireUser, ...)).
+async function requireUser(req, res, next) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  try {
+    const payload = await verifier.verify(token);
+    req.userId = payload.sub; // Cognito's permanent id for this user
+    next();
+  } catch (err) {
+    res.status(401).json({ error: 'Please log in' });
+  }
 }
 
 app.get(
   '/api/lists',
+  requireUser,
   wrap(async (req, res) => {
-    res.json(await store.getAll(getUserId(req)));
+    res.json(await store.getAll(req.userId));
   })
 );
 
 app.put(
   '/api/lists/:igdbId',
+  requireUser,
   wrap(async (req, res) => {
     const igdbId = toId(req.params.igdbId);
     const { list, name, coverUrl } = req.body || {};
@@ -250,17 +276,18 @@ app.put(
         ? coverUrl.slice(0, 500)
         : null;
 
-    await store.set(getUserId(req), { igdbId, name: cleanName, coverUrl: cleanCover }, list);
+    await store.set(req.userId, { igdbId, name: cleanName, coverUrl: cleanCover }, list);
     res.json({ ok: true });
   })
 );
 
 app.delete(
   '/api/lists/:igdbId',
+  requireUser,
   wrap(async (req, res) => {
     const igdbId = toId(req.params.igdbId);
     if (!igdbId) return res.status(400).json({ error: 'Invalid game id' });
-    await store.remove(getUserId(req), igdbId);
+    await store.remove(req.userId, igdbId);
     res.json({ ok: true });
   })
 );

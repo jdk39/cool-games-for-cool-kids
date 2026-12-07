@@ -12,6 +12,8 @@ DB_SECRET_ID="coolgames-db-credentials"
 # -----------------------
 
 export DB_NAME=coolgames
+export COGNITO_POOL_ID="us-east-2_kqJtIu8T0"
+export COGNITO_CLIENT_ID="1bf58elkgde695r5fhhjjq1n75"
 export MOCK=0
 
 get_secret() {

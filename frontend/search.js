@@ -38,8 +38,13 @@ function setStatus(message) {
 }
 
 // Call our API and return the JSON. Throws if the server says something went wrong.
-async function api(url, options) {
+async function api(url, options = {}) {
+  // Send the login token so the server knows whose lists to use.
+  const token = window.getIdToken ? window.getIdToken() : null;
+  if (token) options.headers = { ...options.headers, Authorization: 'Bearer ' + token };
+
   const res = await fetch(url, options);
+  if (res.status === 401) throw new Error('please log in');
   if (!res.ok) throw new Error('request failed (' + res.status + ')');
   return res.json();
 }
