@@ -12,24 +12,25 @@ provider "aws" {
   profile = var.profile
 }
 
-# These are for stopping the instances instead of just deleting them
 
-# resource "aws_ec2_instance_state" "public1-state" {
-#     instance_id = "i-0cd75ae3b56fcd824"
-#     state = "stopped"
-# }
-# resource "aws_ec2_instance_state" "public2-state" {
-#     instance_id = "i-06d61a1853780a4e7"
-#     state = "stopped"
-# }
-# resource "aws_ec2_instance_state" "private1-state" {
-#     instance_id = "i-0a3a33e18ba6c3722"
-#     state = "stopped"
-# }
-# resource "aws_ec2_instance_state" "private2-state" {
-#     instance_id = "i-02619b0e51abf0ac3"
-#     state = "stopped"
-# }
+# Start/stop EC2s --------------------------
+
+resource "aws_ec2_instance_state" "public1-state" {
+    instance_id = "i-0cd75ae3b56fcd824"
+    state = var.instance_state
+}
+resource "aws_ec2_instance_state" "public2-state" {
+    instance_id = "i-06d61a1853780a4e7"
+    state = var.instance_state
+}
+resource "aws_ec2_instance_state" "private1-state" {
+    instance_id = "i-0a3a33e18ba6c3722"
+    state = var.instance_state
+}
+resource "aws_ec2_instance_state" "private2-state" {
+    instance_id = "i-02619b0e51abf0ac3"
+    state = var.instance_state
+}
 
 
 # EIPs --------------------------
@@ -53,6 +54,7 @@ resource "aws_eip" "nat_eip2" {
 resource "aws_eip" "ec2_eip1" {
   domain               = "vpc"
   network_border_group = var.region
+  instance = "i-0cd75ae3b56fcd824" # Public 1 EC2
   tags = {
     Name = "${var.project_name}-public-eip-az1"
   }
@@ -61,30 +63,11 @@ resource "aws_eip" "ec2_eip1" {
 resource "aws_eip" "ec2_eip2" {
   domain               = "vpc"
   network_border_group = var.region
+  instance = "i-06d61a1853780a4e7" # Public 2 EC2
   tags = {
     Name = "${var.project_name}-public-eip-az2"
   }
 }
-
-# It's unclear if creating the ALB will make its EIPs automatically or not
-
-# # __generated__ by Terraform
-# resource "aws_eip" "alb_eip1" {
-#   domain                    = "vpc"
-#   network_border_group      = "us-east-2"
-#   tags = {
-#     Name = "coolgames-alb-eip-1"
-#   }
-# }
-
-# # __generated__ by Terraform
-# resource "aws_eip" "alb_eip2" {
-#   domain                    = "vpc"
-#   network_border_group      = "us-east-2"
-#   tags = {
-#     Name = "coolgames-alb-eip-2"
-#   }
-# }
 
 
 # NAT Gateway ---------------------
@@ -101,24 +84,14 @@ resource "aws_nat_gateway" "nat" {
   }
 }
 
-# Private route tables need to point to the updated NAT gateway ID
 resource "aws_route" "private1_nat_route" {
   route_table_id         = "rtb-0de136f9b8926bb42"
   destination_cidr_block = "0.0.0.0/0"
   nat_gateway_id         = aws_nat_gateway.nat.id
 }
-resource "aws_route" "private2_nat_route" { # DB rtb, should it even have this?
-  route_table_id         = "rtb-092b1228934de3cd4"
-  destination_cidr_block = "0.0.0.0/0"
-  nat_gateway_id         = aws_nat_gateway.nat.id
-}
+
 resource "aws_route" "private3_nat_route" {
   route_table_id         = "rtb-097a1c9f6a3222551"
-  destination_cidr_block = "0.0.0.0/0"
-  nat_gateway_id         = aws_nat_gateway.nat.id
-}
-resource "aws_route" "private4_nat_route" { # DB rtb, should it even have this?
-  route_table_id         = "rtb-0d1372cc115fd105f"
   destination_cidr_block = "0.0.0.0/0"
   nat_gateway_id         = aws_nat_gateway.nat.id
 }
@@ -127,9 +100,9 @@ resource "aws_route" "private4_nat_route" { # DB rtb, should it even have this?
 # ALB --------------------------
 
 resource "aws_lb" "public_alb" {
+  name               = "${var.project_name}-public-alb"
   internal           = false
   load_balancer_type = "application"
-  name               = "${var.project_name}-public-alb"
   security_groups    = ["sg-05dee0a4610e73edd"]                                 # Frontend sg
   subnets            = ["subnet-07f7b7d8c4fecb3ff", "subnet-0882022011be2860f"] # Public1, public2
 }

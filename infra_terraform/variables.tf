@@ -15,3 +15,9 @@ variable "profile" {
   type        = string
   default     = "ja898"
 }
+
+variable "instance_state" {
+  description = "Turn EC2s on/off"
+  type = string
+  default = "running"
+}
