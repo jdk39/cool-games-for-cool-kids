@@ -52,14 +52,38 @@
 
     </form>
 
+    <!-- Step 2: multi-factor authentication (shown after the password is correct) -->
+    <form id="mfa-form" class="auth-form" novalidate style="display:none;">
+
+      <p id="mfa-message" class="form-message" role="alert" style="display:none; margin:0; font-size:0.9rem;"></p>
+
+      <!-- First time only: set up the authenticator app -->
+      <div id="mfa-setup" style="display:none; text-align:center;">
+        <p style="margin:0 0 0.75rem;">Scan this QR code with Google Authenticator, Microsoft Authenticator, or Authy:</p>
+        <div id="mfa-qr" style="background:#fff; padding:8px; width:max-content; margin:0 auto 0.75rem; border-radius:8px;"></div>
+        <p style="margin:0; font-size:0.85rem;">Can't scan it? Enter this key in the app:</p>
+        <code id="mfa-secret" style="display:block; word-break:break-all; margin-top:0.25rem;"></code>
+      </div>
+
+      <div class="field">
+        <label for="mfa-code">6-digit code from your authenticator app</label>
+        <input id="mfa-code" name="code" type="text" inputmode="numeric" placeholder="123456" maxlength="6" autocomplete="one-time-code" required>
+      </div>
+
+      <button type="submit" id="mfa-submit" class="btn-primary">Verify</button>
+
+    </form>
+
     <p class="auth-footer">New here? <a href="register.html">Create an account</a></p>
 
   </div>
 </main>
 
-<!-- Cognito library + our auth code -->
+<!-- Cognito library, QR code library (for MFA setup), our auth code, team security script -->
 <script src="https://unpkg.com/amazon-cognito-identity-js@6.3.12/dist/amazon-cognito-identity.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="auth.js"></script>
+<script src="security.js" defer></script>
 
 <script>
   const form = document.getElementById("login-form");
@@ -87,7 +111,11 @@
     submitBtn.textContent = "Logging in...";
 
     try {
-      await cognitoSignIn(email, password, remember);
+      const result = await cognitoSignIn(email, password, remember);
+
+      // Password was correct; now multi-factor authentication
+      if (result.status === "TOTP_REQUIRED") return showMfaStep("code", result.user, email);
+      if (result.status === "MFA_SETUP") return showMfaStep("setup", result.user, email);
 
       window.location.href = "index.html";
 
@@ -110,8 +138,73 @@
       submitBtn.textContent = "Log In";
     }
   });
+
+  // ---------------- Step 2: multi-factor authentication ----------------
+  const mfaForm = document.getElementById("mfa-form");
+  const mfaMsg = document.getElementById("mfa-message");
+  const mfaBtn = document.getElementById("mfa-submit");
+  let pendingUser = null; // the Cognito user waiting for their MFA code
+  let mfaMode = null;     // "code" = MFA already set up, "setup" = first time
+
+  // Hide the password form and show the MFA step
+  async function showMfaStep(mode, user, email) {
+    pendingUser = user;
+    mfaMode = mode;
+    form.style.display = "none";
+    mfaForm.style.display = "";
+    document.querySelector(".auth-header h1").textContent = "Two-step verification";
+    document.querySelector(".auth-header p").textContent = mode === "setup"
+      ? "Set up an authenticator app to protect your account."
+      : "Enter the code from your authenticator app.";
+
+    if (mode === "setup") {
+      try {
+        // Cognito gives us a secret key; the app turns it into 6-digit codes
+        const secret = await cognitoStartTotpSetup(user);
+        document.getElementById("mfa-secret").textContent = secret;
+        const label = encodeURIComponent("CoolGames:" + email);
+        const otpUrl = "otpauth://totp/" + label + "?secret=" + secret + "&issuer=CoolGames";
+        if (window.QRCode) new QRCode(document.getElementById("mfa-qr"), { text: otpUrl, width: 180, height: 180 });
+        document.getElementById("mfa-setup").style.display = "";
+      } catch (err) {
+        showMessage(mfaMsg, err.message || "Could not start MFA setup. Please log in again.");
+      }
+    }
+    document.getElementById("mfa-code").focus();
+  }
+
+  // Runs when the user clicks "Verify"
+  mfaForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    // Input validation: exactly 6 digits
+    const code = document.getElementById("mfa-code").value.trim();
+    if (!/^\d{6}$/.test(code)) return showMessage(mfaMsg, "Enter the 6-digit code from your authenticator app.");
+
+    mfaBtn.disabled = true;
+    mfaBtn.textContent = "Verifying...";
+
+    try {
+      if (mfaMode === "setup") await cognitoFinishTotpSetup(pendingUser, code); // first time: turns MFA on
+      else await cognitoSendTotp(pendingUser, code);                            // every later login
+      window.location.href = "index.html";
+
+    } catch (err) {
+      if (err.code === "CodeMismatchException" || err.code === "EnableSoftwareTokenMFAException") {
+        showMessage(mfaMsg, "That code is incorrect. Check the app and try again.");
+      } else if (err.code === "NotAuthorizedException" || err.code === "ExpiredCodeException") {
+        // The login session lasts 3 minutes; after that, start over
+        showMessage(mfaMsg, "Your session expired. Please log in again.");
+        setTimeout(() => window.location.reload(), 1500);
+      } else {
+        showMessage(mfaMsg, err.message || "Could not verify. Please try again.");
+      }
+    } finally {
+      mfaBtn.disabled = false;
+      mfaBtn.textContent = "Verify";
+    }
+  });
 </script>
 
-<script src="security.js" defer></script>
 </body>
 </html>
