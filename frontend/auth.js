@@ -76,9 +76,44 @@ function cognitoSignIn(email, password, remember) {
   const details = new AmazonCognitoIdentity.AuthenticationDetails({ Username: email, Password: password });
   user.setAuthenticationFlowType("USER_PASSWORD_AUTH"); // needs ALLOW_USER_PASSWORD_AUTH on the app client
   return new Promise((resolve, reject) => {
-    user.authenticateUser(details, {
-      onSuccess: (session) => resolve(session),
-      onFailure: (err) => reject(err)
+    const callbacks = {
+      onSuccess: (session) => resolve({ status: "SUCCESS", user, session }),   // logged in
+      onFailure: (err) => reject(err),
+      totpRequired: () => resolve({ status: "TOTP_REQUIRED", user }),         // MFA on: ask for the app code
+      mfaSetup: () => resolve({ status: "MFA_SETUP", user }),                 // MFA required but not set up yet
+      // If more than one MFA type is enabled in the pool, always pick the authenticator app
+      selectMFAType: () => user.sendMFASelectionAnswer("SOFTWARE_TOKEN_MFA", callbacks)
+    };
+    user.authenticateUser(details, callbacks);
+  });
+}
+
+// --- Multi-factor authentication (authenticator app, TOTP) ---
+
+// Send the 6-digit code from the authenticator app to finish logging in
+function cognitoSendTotp(user, code) {
+  return new Promise((resolve, reject) => {
+    user.sendMFACode(code, { onSuccess: resolve, onFailure: reject }, "SOFTWARE_TOKEN_MFA");
+  });
+}
+
+// MFA setup, step 1: get a secret key to add to the authenticator app (shown as a QR code)
+function cognitoStartTotpSetup(user) {
+  return new Promise((resolve, reject) => {
+    user.associateSoftwareToken({ associateSecretCode: resolve, onFailure: reject });
+  });
+}
+
+// MFA setup, step 2: confirm the app's first code, then turn MFA on for this user
+function cognitoFinishTotpSetup(user, code) {
+  return new Promise((resolve, reject) => {
+    user.verifySoftwareToken(code, "Authenticator app", {
+      onSuccess: () => {
+        user.setUserMfaPreference(null, { PreferredMfa: true, Enabled: true }, (err) =>
+          err ? reject(err) : resolve()
+        );
+      },
+      onFailure: reject
     });
   });
 }
