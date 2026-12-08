@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://images.igdb.com; connect-src 'self' https://cognito-idp.us-east-2.amazonaws.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Community - Cool Games for Cool Kids</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="friends.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="navbar-left">
+    <span class="logo">Cool Games <span>for</span> Cool Kids</span>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="search.html">Browse</a>
+      <a href="#">New Releases</a>
+      <a href="friends.html" class="active">Community</a>
+    </nav>
+  </div>
+  <div class="navbar-right">
+    <div class="user-chip">
+      <div class="avatar">?</div>
+      <span>Loading...</span>
+    </div>
+  </div>
+</header>
+
+<main class="community">
+
+  <!-- Left: friends -->
+  <section class="panel friends-panel" aria-labelledby="friends-title">
+    <h2 id="friends-title">Friends</h2>
+
+    <form id="add-friend-form" class="inline-form">
+      <label for="friend-username" class="sr-only">Username</label>
+      <input id="friend-username" type="text" placeholder="Add by username" maxlength="20" autocomplete="off" required>
+      <button type="submit">Add</button>
+    </form>
+    <p id="friends-status" class="status" role="status"></p>
+
+    <h3>Requests</h3>
+    <ul id="incoming-list" class="people"></ul>
+    <ul id="outgoing-list" class="people"></ul>
+
+    <h3>Your friends</h3>
+    <ul id="friends-list" class="people"></ul>
+  </section>
+
+  <!-- Middle: chats -->
+  <section class="panel chats-panel" aria-labelledby="chats-title">
+    <div class="panel-header">
+      <h2 id="chats-title">Chats</h2>
+      <button type="button" id="new-group-btn" class="link-btn">+ Group</button>
+    </div>
+
+    <form id="group-form" class="group-form" hidden>
+      <label for="group-name">Group name</label>
+      <input id="group-name" type="text" maxlength="50" required>
+      <fieldset>
+        <legend>Pick friends</legend>
+        <div id="group-friends"></div>
+      </fieldset>
+      <div class="row">
+        <button type="submit">Create</button>
+        <button type="button" id="cancel-group-btn" class="secondary">Cancel</button>
+      </div>
+    </form>
+
+    <ul id="chat-list" class="chat-list"></ul>
+  </section>
+
+  <!-- Right: the open chat -->
+  <section class="panel chat-window" aria-labelledby="chat-title">
+    <h2 id="chat-title">Pick a chat</h2>
+    <p id="chat-members" class="muted"></p>
+    <div id="messages" class="messages" aria-live="polite"></div>
+    <form id="message-form" class="message-form" hidden>
+      <label for="message-input" class="sr-only">Message</label>
+      <input id="message-input" type="text" maxlength="1000" placeholder="Type a message" autocomplete="off" required>
+      <button type="submit">Send</button>
+    </form>
+    <p id="chat-status" class="status" role="status"></p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  &copy; 2026 Cool Games for Cool Kids &middot; About &middot; Privacy &middot; Contact
+</footer>
+
+<script src="https://unpkg.com/amazon-cognito-identity-js@6.3.12/dist/amazon-cognito-identity.min.js"></script>
+<script src="auth.js"></script>
+<script src="api-client.js"></script>
+<script src="friends.js"></script>
+</body>
+</html>

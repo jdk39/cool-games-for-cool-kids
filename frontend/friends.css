@@ -1,0 +1,82 @@
+/* Community page only. Colors come from the variables in styles.css. */
+
+.community {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(220px, 1fr) minmax(320px, 2fr);
+  gap: 20px;
+  padding: 32px 48px;
+  align-items: start;
+}
+.community h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.community h3 { margin: 8px 0 0; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+.community input[type="text"],
+.community button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.community button { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; font-size: 13px; }
+.community button.secondary { background: transparent; color: var(--text); border-color: var(--border); }
+.community .link-btn { background: none; border: none; color: var(--accent); padding: 0; }
+.community [hidden] { display: none !important; }
+
+.inline-form { display: flex; gap: 8px; }
+.inline-form input { flex: 1; min-width: 0; }
+
+.status { margin: 0; min-height: 1.2em; font-size: 13px; color: var(--muted); }
+.muted { color: var(--muted); font-size: 13px; }
+
+.people, .chat-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.person { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.person-name { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.person .actions { display: flex; gap: 6px; flex: none; }
+.person .actions button { padding: 5px 10px; font-size: 12px; }
+
+.chat-item button {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-weight: 400;
+}
+.chat-item.active button { border-color: var(--accent); }
+.chat-name { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.chat-preview { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.group-form { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.group-form fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
+.group-form legend { color: var(--muted); padding: 0 4px; }
+.group-form .check { display: flex; align-items: center; gap: 8px; }
+.group-form .row { display: flex; gap: 8px; }
+
+.chat-window { min-height: 480px; }
+.messages {
+  flex: 1;
+  min-height: 320px;
+  max-height: 55vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 2px;
+}
+.message { max-width: 80%; align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; }
+.message.mine { align-self: flex-end; background: rgba(124, 92, 252, 0.18); border-color: var(--accent); }
+.message .meta { display: flex; gap: 8px; font-size: 11px; color: var(--muted); }
+.message .sender { font-weight: 600; color: var(--text); }
+.message .text { margin: 4px 0 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.message-form { display: flex; gap: 8px; }
+.message-form input { flex: 1; min-width: 0; }
+
+@media (max-width: 960px) {
+  .community { grid-template-columns: 1fr; padding: 24px 16px; }
+}

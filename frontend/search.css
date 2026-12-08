@@ -37,3 +37,4 @@
 
 #pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 24px; }
 .credit { margin-top: 32px; font-size: 12px; color: var(--muted); text-align: center; }
+.reviews-link { font-size: 13px; font-weight: 600; color: var(--accent); text-align: center; }

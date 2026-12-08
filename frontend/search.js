@@ -106,6 +106,10 @@ function makeCard(game) {
   if (details) card.append(el('p', 'details', details));
 
   card.append(makeListPicker(game));
+  
+  const reviewsLink = el('a', 'reviews-link', 'Reviews');
+  reviewsLink.href = 'game.html?id=' + encodeURIComponent(game.id);
+  card.append(reviewsLink);
   return card;
 }
 
