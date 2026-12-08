@@ -106,6 +106,10 @@ function makeCard(game) {
   if (details) card.append(el('p', 'details', details));
 
   card.append(makeListPicker(game));
+  
+  const reviewsLink = el('a', 'reviews-link', 'Reviews');
+  reviewsLink.href = 'game.html?id=' + encodeURIComponent(game.id);
+  card.append(reviewsLink);
   return card;
 }
 
@@ -232,6 +236,8 @@ document.getElementById('views').addEventListener('click', (event) => {
 async function start() {
   // The search box in the site header sends people here as search.html?q=zelda
   document.getElementById('q').value = new URLSearchParams(location.search).get('q') || '';
+  const sort = new URLSearchParams(location.search).get('sort');
+  if (['rating', 'newest', 'name'].includes(sort)) document.getElementById('sort').value = sort;
   await Promise.all([loadFilters(), loadSaved()]);
   await showView('search');
 }

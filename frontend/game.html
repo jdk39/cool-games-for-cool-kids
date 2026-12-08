@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://images.igdb.com; connect-src 'self' https://cognito-idp.us-east-2.amazonaws.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Game - Cool Games for Cool Kids</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="navbar-left">
+    <span class="logo">Cool Games <span>for</span> Cool Kids</span>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="search.html" class="active">Browse</a>
+      <a href="search.html?sort=newest">New Releases</a>
+      <a href="friends.html">Community</a>
+    </nav>
+  </div>
+  <div class="navbar-right">
+    <div class="user-chip">
+      <div class="avatar">?</div>
+      <span><a href="login.html">Log in</a></span>
+    </div>
+  </div>
+</header>
+
+<main class="game-page">
+  <a href="search.html" class="back-link">&larr; Back to Browse</a>
+
+  <!-- Game details -->
+  <section class="game-header">
+    <img id="game-cover" alt="" hidden>
+    <div>
+      <h1 id="game-name">Loading...</h1>
+      <p id="game-details" class="muted"></p>
+      <p id="game-summary" class="summary"></p>
+    </div>
+  </section>
+
+  <!-- Reviews -->
+  <section class="reviews">
+    <div class="reviews-header">
+      <h2>Reviews</h2>
+      <p id="review-average" class="muted"></p>
+    </div>
+
+    <form id="review-form" class="panel review-form" hidden>
+      <h3 id="review-form-title">Write a review</h3>
+      <fieldset class="stars">
+        <legend>Your rating</legend>
+        <label><input type="radio" name="rating" value="1" required> 1</label>
+        <label><input type="radio" name="rating" value="2"> 2</label>
+        <label><input type="radio" name="rating" value="3"> 3</label>
+        <label><input type="radio" name="rating" value="4"> 4</label>
+        <label><input type="radio" name="rating" value="5"> 5</label>
+      </fieldset>
+      <label for="review-body">Comment (optional)</label>
+      <textarea id="review-body" maxlength="1000" rows="4" placeholder="What did you think?"></textarea>
+      <div class="row">
+        <button type="submit">Save review</button>
+        <button type="button" id="delete-review" class="secondary" hidden>Delete my review</button>
+      </div>
+    </form>
+    <p id="login-prompt" class="muted" hidden><a href="login.html">Log in</a> to write a review.</p>
+
+    <p id="review-status" class="status" role="status"></p>
+    <ul id="review-list" class="review-list"></ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  &copy; 2026 Cool Games for Cool Kids &middot; About &middot; Privacy &middot; Contact
+</footer>
+
+<script src="https://unpkg.com/amazon-cognito-identity-js@6.3.12/dist/amazon-cognito-identity.min.js"></script>
+<script src="auth.js"></script>
+<script src="api-client.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

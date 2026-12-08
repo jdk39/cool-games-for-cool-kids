@@ -154,6 +154,8 @@ app.get(
     if (platform) where.push('platforms = [' + platform + ']');
     if (sort === 'rating') where.push('total_rating != null');
     if (sort === 'newest') where.push('first_release_date != null');
+    if (req.query.popular === '1') where.push('total_rating_count >= 100'); // only games many people rated
+    if (req.query.released === '1') where.push('first_release_date <= ' + Math.floor(Date.now() / 1000)); // already out
 
     const { field, dir } = SORTS[sort];
     const query =
@@ -170,6 +172,24 @@ app.get(
       hasMore: results.length > PAGE_SIZE,
       games: results.slice(0, PAGE_SIZE).map(formatGame),
     });
+  })
+);
+
+// NEW (1 of 3): one game's details, for the game page (game.html?id=...).
+// Must come AFTER /api/games/search so "search" is not read as a game id.
+app.get(
+  '/api/games/:id',
+  wrap(async (req, res) => {
+    const id = toId(req.params.id);
+    if (!id) return res.status(400).json({ error: 'Invalid game id' });
+    const results = await igdb(
+      'games',
+      'fields name, summary, cover.image_id, first_release_date, total_rating, genres.name, platforms.name;\n' +
+        'where id = ' + id + ';\nlimit 1;',
+      3600
+    );
+    if (!results.length) return res.status(404).json({ error: 'Game not found' });
+    res.json({ ...formatGame(results[0]), summary: results[0].summary || '' });
   })
 );
 
@@ -226,15 +246,16 @@ function mysqlStore(pool) {
   };
 }
 
-const store = mysqlStore(
-  mysql.createPool({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    connectionLimit: 5,
-  })
-);
+// NEW (2 of 3): the database connection gets a name ("pool") so social.js can use it too.
+const pool = mysql.createPool({
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  connectionLimit: 5,
+});
+
+const store = mysqlStore(pool);
 
 // Checks the login token and puts the user's id on the request as req.userId.
 // A missing or bad token gets a 401, so nobody can see or change another user's lists.
@@ -291,6 +312,9 @@ app.delete(
     res.json({ ok: true });
   })
 );
+
+// NEW (3 of 3): friends, chat and reviews (see social.js). Uses the same login check as lists.
+require('./social')(app, pool, verifier);
 
 app.listen(PORT, () => {
   console.log('CoolGames API on port ' + PORT);

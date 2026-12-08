@@ -14,8 +14,8 @@
     <nav class="nav-links">
       <a href="index.html" class="active">Home</a>
       <a href="search.html">Browse</a>
-      <a href="#">New Releases</a>
-      <a href="#">Community</a>
+      <a href="search.html?sort=newest">New Releases</a>
+      <a href="friends.html">Community</a>
     </nav>
   </div>
   <div class="navbar-right">
@@ -42,99 +42,25 @@
 
     <section>
       <div class="section-header">
-        <h2>Recommended For You</h2>
-        <a href="#">See all</a>
+        <h2>Top Rated</h2>
+        <a href="search.html?sort=rating">See all</a>
       </div>
-      <div class="game-grid">
-        <div class="game-card">
-          <div class="game-thumb" style="background:#3a2f78"></div>
-          <div class="game-info">
-            <span class="game-title">Pixel Quest</span>
-            <span class="game-genre">Adventure</span>
-          </div>
-        </div>
-        <div class="game-card">
-          <div class="game-thumb" style="background:#1f6e63"></div>
-          <div class="game-info">
-            <span class="game-title">Turbo Drift</span>
-            <span class="game-genre">Racing</span>
-          </div>
-        </div>
-        <div class="game-card">
-          <div class="game-thumb" style="background:#7a3a3a"></div>
-          <div class="game-info">
-            <span class="game-title">Castle Siege</span>
-            <span class="game-genre">Strategy</span>
-          </div>
-        </div>
-        <div class="game-card">
-          <div class="game-thumb" style="background:#2f4f78"></div>
-          <div class="game-info">
-            <span class="game-title">Starfall</span>
-            <span class="game-genre">Puzzle</span>
-          </div>
-        </div>
+      <div class="game-grid" id="top-rated">
+        <p class="home-message">Loading games...</p>
       </div>
     </section>
 
     <section>
       <div class="section-header">
         <h2>New Releases</h2>
-        <a href="#">See all</a>
+        <a href="search.html?sort=newest">See all</a>
       </div>
-      <div class="release-grid">
-        <div class="release-card">
-          <div class="release-thumb" style="background:#4a3a7a"></div>
-          <div>
-            <div class="game-title">Neon Dash</div>
-            <div class="game-genre">Arcade</div>
-          </div>
-        </div>
-        <div class="release-card">
-          <div class="release-thumb" style="background:#2d6b5c"></div>
-          <div>
-            <div class="game-title">Puzzle Vault</div>
-            <div class="game-genre">Puzzle</div>
-          </div>
-        </div>
-        <div class="release-card">
-          <div class="release-thumb" style="background:#7a4a2f"></div>
-          <div>
-            <div class="game-title">Arena Clash</div>
-            <div class="game-genre">Fighting</div>
-          </div>
-        </div>
+      <div class="release-grid" id="new-releases">
+        <p class="home-message">Loading games...</p>
       </div>
     </section>
 
   </main>
-
-  <aside class="sidebar">
-    <div class="panel">
-      <div class="panel-header">
-        <h2>Friends</h2>
-        <button class="link-btn">+ Add</button>
-      </div>
-      <div class="friend-list">
-        <div class="friend-row">
-          <div class="friend-avatar" style="background:#5a3fd6">M</div>
-          <span class="friend-name">Mia</span>
-        </div>
-        <div class="friend-row">
-          <div class="friend-avatar" style="background:#2f6e5c">L</div>
-          <span class="friend-name">Leo</span>
-        </div>
-        <div class="friend-row">
-          <div class="friend-avatar" style="background:#4a4a4a">S</div>
-          <span class="friend-name">Sam</span>
-        </div>
-        <div class="friend-row">
-          <div class="friend-avatar" style="background:#7a4a2f">P</div>
-          <span class="friend-name">Priya</span>
-        </div>
-      </div>
-    </div>
-  </aside>
 
 </div>
 
@@ -143,5 +69,6 @@
 </footer>
 <script src="security.js" defer></script>
 <script src="session.js" defer></script>
+<script src="home.js" defer></script>
 </body>
 </html>
