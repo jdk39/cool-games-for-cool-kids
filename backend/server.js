@@ -154,6 +154,8 @@ app.get(
     if (platform) where.push('platforms = [' + platform + ']');
     if (sort === 'rating') where.push('total_rating != null');
     if (sort === 'newest') where.push('first_release_date != null');
+    if (req.query.popular === '1') where.push('total_rating_count >= 100'); // only games many people rated
+    if (req.query.released === '1') where.push('first_release_date <= ' + Math.floor(Date.now() / 1000)); // already out
 
     const { field, dir } = SORTS[sort];
     const query =
