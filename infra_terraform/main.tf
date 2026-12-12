@@ -72,28 +72,34 @@ resource "aws_eip" "ec2_eip2" {
 
 # NAT Gateway ---------------------
 
-resource "aws_nat_gateway" "nat" {
-  allocation_id = aws_eip.nat_eip1.allocation_id
-  secondary_allocation_ids = [
-    aws_eip.nat_eip2.allocation_id
-  ]
+resource "aws_nat_gateway" "nat-1" {
+  allocation_id     = aws_eip.nat_eip1.allocation_id
   connectivity_type = "public"
   subnet_id         = "subnet-07f7b7d8c4fecb3ff" # Public1
   tags = {
-    Name = "${var.project_name}-nat"
+    Name = "${var.project_name}-nat-1"
+  }
+}
+
+resource "aws_nat_gateway" "nat-2" {
+  allocation_id     = aws_eip.nat_eip2.allocation_id
+  connectivity_type = "public"
+  subnet_id         = "subnet-0882022011be2860f" # Public2
+  tags = {
+    Name = "${var.project_name}-nat-2"
   }
 }
 
 resource "aws_route" "private1_nat_route" {
-  route_table_id         = "rtb-0de136f9b8926bb42"
+  route_table_id         = "rtb-0de136f9b8926bb42" # RTB public1-az1
   destination_cidr_block = "0.0.0.0/0"
-  nat_gateway_id         = aws_nat_gateway.nat.id
+  nat_gateway_id         = aws_nat_gateway.nat-1.id
 }
 
-resource "aws_route" "private3_nat_route" {
-  route_table_id         = "rtb-097a1c9f6a3222551"
+resource "aws_route" "private2_nat_route" {
+  route_table_id         = "rtb-092b1228934de3cd4" # RTB public2-az2
   destination_cidr_block = "0.0.0.0/0"
-  nat_gateway_id         = aws_nat_gateway.nat.id
+  nat_gateway_id         = aws_nat_gateway.nat-2.id
 }
 
 
